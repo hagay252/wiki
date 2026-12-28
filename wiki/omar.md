@@ -4,7 +4,7 @@ documented_in:
   - "[[2026-07-02-sync]]"
 mentions:
   - "[[semantic_layer]]"
-  - "[[2026-12-28-exclude-refunds-from-net-revenue]]"
+  - "[[2026-06-30-exclude-refunds-from-net-revenue]]"
   - "[[net_revenue]]"
   - "[[dana]]"
 ---
@@ -12,5 +12,5 @@ mentions:
 
 Works in analytics.
 
-- Documented in the [[semantic_layer|semantic layer]] the rule that [[net_revenue]] excludes refunds: [[2026-12-28-exclude-refunds-from-net-revenue]]
+- Documented in the [[semantic_layer|semantic layer]] the rule that [[net_revenue]] excludes refunds: [[2026-06-30-exclude-refunds-from-net-revenue]]
 - Attended the 2026-06-30 revenue sync with [[dana|Dana]].
