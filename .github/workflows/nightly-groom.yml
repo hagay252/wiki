@@ -1,0 +1,61 @@
+name: Nightly groom
+
+on:
+  schedule:
+    - cron: "0 3 * * *" # 03:00 UTC every night; runs only from the default branch
+  workflow_dispatch: # manual runs, for testing
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nightly-groom
+
+jobs:
+  groom:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out the brain
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Install Claude Code
+        run: npm install -g @anthropic-ai/claude-code
+
+      # Nobody is there to approve fixes, so this run only reports.
+      # The tool list lets Claude read the brain and edit log.md, nothing else.
+      - name: Run the groom skill
+        shell: bash # turns on pipefail, so a Claude failure fails the step
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          PROMPT: |
+            /groom This is an unattended nightly run, so nobody can approve fixes.
+            Do steps 1 to 3 only and apply no fixes. Use Read, Glob and Grep; there is no shell.
+            As the one approved change, use Edit to add a single line at the end of log.md, leaving earlier lines as they are:
+            - YYYY-MM-DD | groom | <number of problems> | <the problems in a few words, or "clean">
+            Use the date of this run: RUN_DATE.
+            Then print the full report instead of asking which fixes to apply.
+        run: |
+          claude -p "${PROMPT/RUN_DATE/$(date -u +%F)}" \
+            --permission-mode dontAsk \
+            --allowedTools "Skill,Read,Glob,Grep,Edit(log.md)" \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Commit and push log.md
+        run: |
+          git add log.md
+          if git diff --cached --quiet; then
+            echo "No log.md changes to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Nightly groom: update log.md"
+          git pull --rebase
+          git push
