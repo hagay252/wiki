@@ -20,13 +20,19 @@ All paths are relative to the repo root. Write only inside this repo.
 Keep it to a few lines, in this shape:
 
 ```markdown
+---
+documented_in:
+  - "[[<archived source filename without .md>]]"
+<other label>:
+  - "[[<target>]]"
+---
 # <Title>
 
 <What it says and why it matters to the team.>
 
 - <Key point>
 
-**Source:** `archive/<filename>` (<original URL, if any>)
+**Original URL:** <only if the source came from one>
 ```
 
 Include only what the source supports. Mark anything unclear as unclear. Leave out secrets and private personal details.
@@ -38,11 +44,27 @@ Include only what the source supports. Mark anything unclear as unclear. Leave o
 - If the source holds distinct things (say, a decision and a new term), write one note for each.
 - Match the filename style already used in the folder. Decisions are `YYYY-MM-DD-short-title.md`, using the decision date, or the date recorded if it is unknown (say which in the note).
 
-## 4. Cross-link
+## 4. Cross-link with typed links
 
 - Search the other notes for the people, metrics, terms and decisions mentioned.
-- Add `[[wikilinks]]` where a mention is natural, and link back from the related notes where useful.
-- A link target is the filename without `.md`. Check that every link you added resolves.
+- Read "Relationship types" in `CLAUDE.md`. Use only its labels, in exactly its format:
+
+```yaml
+---
+decided_by:
+  - "[[dana]]"
+changes_metric:
+  - "[[net_revenue]]"
+---
+```
+
+- Each label is its own top-level property, and its value is a list of quoted `[[wikilinks]]`, even for one target. Never use a plain string, a `relations:` key or a `type:`/`target:` structure.
+- Every note gets `documented_in` pointing to its archived source. For a source that isn't markdown, keep the extension: `"[[report.pdf]]"`.
+- Every note wikilinked in the body also goes in the frontmatter, once, under its strongest label. Leave out empty labels.
+- If no label fits a relationship, ask the user before inventing one. Do not hide it under `mentions`.
+- When updating a note, merge into its existing frontmatter: keep the links already there and never add a second block.
+- Link back from related notes where useful, in the same format.
+- A link target is the filename without `.md`. After archiving (step 5), check that the YAML parses and every link resolves to an existing file.
 
 ## 5. Archive and log
 
