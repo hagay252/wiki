@@ -1,0 +1,1 @@
+2026-06-30 revenue sync. Present: Dana (finance), Omar (analytics). Decided: starting Q3 we exclude refunds from net_revenue. Reason: refunds were inflating EMEA numbers. Omar will update the semantic layer; Dana owns the finance export as source of truth for EMEA. Open question: do we backfill Q1-Q2?
